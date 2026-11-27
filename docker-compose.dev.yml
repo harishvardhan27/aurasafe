@@ -1,0 +1,16 @@
+# Development override: live-reload source code and expose the internal services for debugging.
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+services:
+  gateway:
+    environment: { AURASAFE_ENV: dev, ALLOW_REGION_OVERRIDE: "true", LOG_FORMAT: text }
+    volumes: [".:/app"]
+    command: ["uvicorn", "gateway_service.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+  image-service:
+    ports: ["8001:8001"]
+    volumes: [".:/app"]
+  text-service:
+    ports: ["8003:8003"]
+    volumes: [".:/app"]
+  video-service:
+    ports: ["8002:8002"]
+    volumes: [".:/app"]

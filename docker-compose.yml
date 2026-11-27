@@ -1,0 +1,71 @@
+# docker compose up --build          -> http://localhost:8000
+# docker compose --profile train run --rm trainer   (needs DATASET_DIR in .env)
+#
+# Only the gateway is published; the analysis services are reachable only on the internal network.
+
+x-service: &service
+  restart: unless-stopped
+  env_file:
+    - path: .env
+      required: false
+  networks: [internal]
+
+services:
+  gateway:
+    <<: *service
+    build: { context: ., dockerfile: docker/Dockerfile, target: gateway }
+    ports: ["${GATEWAY_PORT:-8000}:8000"]
+    environment:
+      IMAGE_SERVICE_URL: http://image-service:8001
+      VIDEO_SERVICE_URL: http://video-service:8002
+      TEXT_SERVICE_URL: http://text-service:8003
+    volumes:
+      - ./logs:/app/logs
+    depends_on:
+      image-service: { condition: service_healthy }
+      text-service: { condition: service_healthy }
+      video-service: { condition: service_healthy }
+
+  image-service:
+    <<: *service
+    build: { context: ., dockerfile: docker/Dockerfile, target: image }
+    environment:
+      MODEL_DIR: /app/models
+    volumes:
+      - ./models:/app/models:ro
+
+  text-service:
+    <<: *service
+    build: { context: ., dockerfile: docker/Dockerfile, target: text }
+    environment:
+      MODEL_DIR: /app/models
+      HF_HOME: /tmp/hf
+    volumes:
+      - ./models:/app/models:ro
+
+  video-service:
+    <<: *service
+    build: { context: ., dockerfile: docker/Dockerfile, target: video }
+    environment:
+      IMAGE_SERVICE_URL: http://image-service:8001
+    depends_on:
+      image-service: { condition: service_healthy }
+
+  trainer:
+    build: { context: ., dockerfile: docker/Dockerfile, target: trainer }
+    profiles: [train]
+    env_file:
+    - path: .env
+      required: false
+    environment:
+      DATA_DIR: /mnt/dataset
+      TORCH_HOME: /app/models/torch_cache
+    volumes:
+      - ${DATASET_DIR:-./data/images}:/mnt/dataset:ro
+      - ./models:/app/models
+      - ./data:/app/data
+      - ./docs:/app/docs
+      - ./config:/app/config
+
+networks:
+  internal: {}

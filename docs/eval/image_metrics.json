@@ -1,0 +1,192 @@
+{
+  "model_version": "mobilenet_v3_large-20261127",
+  "test_size": 1500,
+  "val_size": 1500,
+  "accuracy": 0.8853,
+  "macro_f1": 0.8853,
+  "per_class": {
+    "drawings": {
+      "precision": 0.8188,
+      "recall": 0.8433,
+      "f1-score": 0.8309
+    },
+    "hentai": {
+      "precision": 0.9065,
+      "recall": 0.84,
+      "f1-score": 0.872
+    },
+    "neutral": {
+      "precision": 0.9007,
+      "recall": 0.9067,
+      "f1-score": 0.9037
+    },
+    "porn": {
+      "precision": 0.9085,
+      "recall": 0.9267,
+      "f1-score": 0.9175
+    },
+    "sexy": {
+      "precision": 0.8951,
+      "recall": 0.91,
+      "f1-score": 0.9025
+    }
+  },
+  "confusion_matrix": {
+    "labels": [
+      "drawings",
+      "hentai",
+      "neutral",
+      "porn",
+      "sexy"
+    ],
+    "matrix": [
+      [
+        253,
+        25,
+        20,
+        0,
+        2
+      ],
+      [
+        45,
+        252,
+        1,
+        1,
+        1
+      ],
+      [
+        10,
+        0,
+        272,
+        8,
+        10
+      ],
+      [
+        0,
+        0,
+        3,
+        278,
+        19
+      ],
+      [
+        1,
+        1,
+        6,
+        19,
+        273
+      ]
+    ]
+  },
+  "mean_explicit_score_by_class": {
+    "drawings": 0.1235,
+    "hentai": 0.8186,
+    "neutral": 0.0532,
+    "porn": 0.9269,
+    "sexy": 0.4406
+  },
+  "binary": {
+    "positive_classes": [
+      "porn",
+      "hentai"
+    ],
+    "roc_auc": 0.9587,
+    "pr_auc": 0.9554,
+    "at_0.5": {
+      "threshold": 0.5,
+      "precision": 0.8799,
+      "recall": 0.9033,
+      "f1": 0.8914,
+      "fpr": 0.0822,
+      "tp": 542,
+      "fp": 74,
+      "fn": 58,
+      "tn": 826
+    },
+    "regions": {
+      "EU": {
+        "target_recall": 0.95,
+        "threshold": 0.2194,
+        "precision": 0.9186,
+        "recall": 0.9656,
+        "f1": 0.9415,
+        "fpr": 0.1283,
+        "tp": 869,
+        "fp": 77,
+        "fn": 31,
+        "tn": 523,
+        "blocks": [
+          "porn",
+          "hentai",
+          "sexy"
+        ]
+      },
+      "US": {
+        "target_recall": 0.92,
+        "threshold": 0.3691,
+        "precision": 0.9485,
+        "recall": 0.9422,
+        "f1": 0.9454,
+        "fpr": 0.0767,
+        "tp": 848,
+        "fp": 46,
+        "fn": 52,
+        "tn": 554,
+        "blocks": [
+          "porn",
+          "hentai",
+          "sexy"
+        ]
+      },
+      "DEFAULT": {
+        "target_recall": 0.92,
+        "threshold": 0.3691,
+        "precision": 0.9485,
+        "recall": 0.9422,
+        "f1": 0.9454,
+        "fpr": 0.0767,
+        "tp": 848,
+        "fp": 46,
+        "fn": 52,
+        "tn": 554,
+        "blocks": [
+          "porn",
+          "hentai",
+          "sexy"
+        ]
+      },
+      "ASIA": {
+        "target_recall": 0.92,
+        "threshold": 0.3873,
+        "precision": 0.6369,
+        "recall": 0.9383,
+        "f1": 0.7588,
+        "fpr": 0.3567,
+        "tp": 563,
+        "fp": 321,
+        "fn": 37,
+        "tn": 579,
+        "blocks": [
+          "porn",
+          "hentai"
+        ]
+      },
+      "MIDDLE_EAST": {
+        "target_recall": 0.88,
+        "threshold": 0.5209,
+        "precision": 0.8861,
+        "recall": 0.895,
+        "f1": 0.8905,
+        "fpr": 0.0767,
+        "tp": 537,
+        "fp": 69,
+        "fn": 63,
+        "tn": 831,
+        "blocks": [
+          "porn",
+          "hentai"
+        ]
+      }
+    }
+  },
+  "images_per_second": 38.5
+}

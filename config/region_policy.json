@@ -1,0 +1,43 @@
+{
+  "generated_by": "ai_pipelines/evaluate.py",
+  "generated_at": "2026-11-27",
+  "method": "highest threshold meeting the region's recall target on the validation split",
+  "recall_targets": {
+    "EU": 0.95,
+    "US": 0.92,
+    "DEFAULT": 0.92,
+    "ASIA": 0.92,
+    "MIDDLE_EAST": 0.88
+  },
+  "models": {
+    "image": "mobilenet_v3_large-20261127",
+    "text": "distilbert-distilbert_nsfw"
+  },
+  "regions": {
+    "US": {
+      "image": 0.3691,
+      "video": 0.3691,
+      "text": 0.95
+    },
+    "EU": {
+      "image": 0.2194,
+      "video": 0.2194,
+      "text": 0.8287
+    },
+    "ASIA": {
+      "image": 0.3873,
+      "video": 0.3873,
+      "text": 0.95
+    },
+    "MIDDLE_EAST": {
+      "image": 0.5209,
+      "video": 0.5209,
+      "text": 0.95
+    },
+    "DEFAULT": {
+      "image": 0.3691,
+      "video": 0.3691,
+      "text": 0.95
+    }
+  }
+}

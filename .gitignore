@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets / local config
+.env
+
+# Model weights and caches (large; reproduce with ai_pipelines/)
+models/*
+!models/.gitkeep
+*.pt
+*.pth
+
+# Data and training artefacts
+data/
+results/
+logs/
+*.log
+
+# Personal notes / legacy
+ref.md
+archive/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

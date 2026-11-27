@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AuraSafe Console</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --panel: #ffffff; --ink: #14171f; --muted: #5d6474; --line: #e2e5ec;
+    --accent: #3a5bd9; --safe: #13804b; --safe-bg: #e6f5ec; --block: #c0262d; --block-bg: #fbe9ea;
+    --warn: #9a6400; --meter: #eceff4; --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1117; --panel: #171a22; --ink: #e8eaf0; --muted: #9aa1b2; --line: #2a2f3b;
+      --accent: #7b93ff; --safe: #4cc38a; --safe-bg: #14291f; --block: #ff6b70; --block-bg: #2e1517;
+      --warn: #e0a940; --meter: #222733;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 28px 16px 60px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+  h1 span { color: var(--accent); }
+  .status { font-size: 13px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; }
+  .dot.ok { background: var(--safe); } .dot.bad { background: var(--block); } .dot.warn { background: var(--warn); }
+  .settings { display: flex; gap: 12px; flex-wrap: wrap; margin: 18px 0; }
+  .settings label { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  input[type=text], input[type=password], select, textarea {
+    font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px 10px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .tabs { display: flex; border-bottom: 1px solid var(--line); }
+  .tab { flex: 1; background: none; border: 0; padding: 12px; font: inherit; font-weight: 600; color: var(--muted);
+         cursor: pointer; border-bottom: 2px solid transparent; }
+  .tab[aria-selected=true] { color: var(--ink); border-bottom-color: var(--accent); }
+  .pane { padding: 20px; display: none; } .pane.active { display: block; }
+  .drop { border: 1.5px dashed var(--line); border-radius: 10px; padding: 28px; text-align: center; cursor: pointer;
+          color: var(--muted); transition: border-color .15s; }
+  .drop:hover, .drop.over { border-color: var(--accent); color: var(--ink); }
+  .drop input { display: none; }
+  textarea { width: 100%; min-height: 110px; resize: vertical; }
+  .row { display: flex; gap: 10px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+  button.primary { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 9px 18px;
+                   font: inherit; font-weight: 600; cursor: pointer; }
+  button.primary:disabled { opacity: .5; cursor: default; }
+  .hint { font-size: 12px; color: var(--muted); }
+  .preview { margin-top: 14px; max-height: 260px; border-radius: 8px; display: none; max-width: 100%;
+             transition: filter .25s; }
+  .preview.blur { filter: blur(24px) saturate(.4); }
+  .verdict { margin-top: 18px; border-radius: 10px; padding: 14px 16px; display: none; }
+  .verdict.safe { display: block; background: var(--safe-bg); }
+  .verdict.block { display: block; background: var(--block-bg); }
+  .verdict.err { display: block; background: var(--meter); }
+  .verdict h3 { margin: 0 0 6px; font-size: 16px; }
+  .verdict.safe h3 { color: var(--safe); } .verdict.block h3 { color: var(--block); }
+  .meter { position: relative; height: 10px; background: var(--meter); border-radius: 6px; margin: 10px 0 4px; }
+  .meter .fill { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: var(--safe); }
+  .verdict.block .meter .fill { background: var(--block); }
+  .meter .mark { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+  .kv { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  .kv b { color: var(--ink); font-weight: 600; }
+  .cats { display: grid; grid-template-columns: 90px 1fr 48px; gap: 4px 10px; font-size: 13px; margin-top: 10px;
+          align-items: center; }
+  .cats .bar { height: 6px; background: var(--meter); border-radius: 4px; overflow: hidden; }
+  .cats .bar i { display: block; height: 100%; background: var(--accent); }
+  .progress { height: 6px; background: var(--meter); border-radius: 4px; overflow: hidden; margin-top: 14px; display: none; }
+  .progress i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .1s; }
+  .log { margin-top: 14px; font: 12px/1.6 var(--mono); max-height: 220px; overflow-y: auto; background: var(--bg);
+         border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: none; }
+  .log .s { color: var(--safe); } .log .b { color: var(--block); } .log .i { color: var(--muted); }
+  footer { margin-top: 18px; font-size: 12px; color: var(--muted); }
+  footer a { color: var(--accent); }
+  @media (max-width: 520px) { .cats { grid-template-columns: 70px 1fr 40px; } .pane { padding: 16px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Aura<span>Safe</span> console</h1>
+    <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">Checking services…</span></div>
+  </header>
+
+  <div class="settings">
+    <label id="keyField">API key
+      <input type="password" id="apiKey" placeholder="X-API-Key" autocomplete="off">
+    </label>
+    <label id="regionField" hidden>Region (demo override)
+      <select id="region"></select>
+    </label>
+  </div>
+
+  <div class="panel">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-pane="image">Image</button>
+      <button class="tab" role="tab" aria-selected="false" data-pane="text">Text</button>
+      <button class="tab" role="tab" aria-selected="false" data-pane="video">Video stream</button>
+    </div>
+
+    <section class="pane active" id="pane-image">
+      <label class="drop" id="imgDrop">
+        <input type="file" id="imgFile" accept="image/*">
+        <div id="imgLabel">Drop an image here or click to choose (JPEG, PNG, GIF, WEBP, BMP)</div>
+      </label>
+      <img class="preview" id="imgPreview" alt="Selected image preview">
+      <div class="row"><button class="primary" id="imgScan" disabled>Scan image</button></div>
+      <div class="verdict" id="imgVerdict"></div>
+    </section>
+
+    <section class="pane" id="pane-text">
+      <textarea id="textInput" placeholder="Type or paste text to scan…"></textarea>
+      <div class="row">
+        <button class="primary" id="textScan">Scan text</button>
+        <span class="hint" id="textCount">0 characters</span>
+      </div>
+      <div class="verdict" id="textVerdict"></div>
+    </section>
+
+    <section class="pane" id="pane-video">
+      <label class="drop" id="vidDrop">
+        <input type="file" id="vidFile" accept="video/*">
+        <div id="vidLabel">Drop a video here or click to choose (WebM, MP4, MOV, MKV, AVI)</div>
+      </label>
+      <div class="row">
+        <button class="primary" id="vidScan" disabled>Start upload</button>
+        <label class="hint"><input type="checkbox" id="slowNet" checked> Simulate a slow connection</label>
+      </div>
+      <div class="hint" style="margin-top:8px">The video is streamed in chunks and scanned while it uploads.
+        An explicit frame stops the upload immediately.</div>
+      <div class="progress" id="vidProgress"><i></i></div>
+      <div class="verdict" id="vidVerdict"></div>
+      <div class="log" id="vidLog"></div>
+    </section>
+  </div>
+
+  <footer>API reference: <a href="/docs" id="docsLink">/docs</a> · Metrics: <a href="/metrics" id="metricsLink">/metrics</a></footer>
+</div>
+
+<script>
+// Same origin when served by the gateway; localhost:8000 when opened as a file.
+const API = location.protocol.startsWith("http") ? location.origin : "http://localhost:8000";
+const WS_API = API.replace(/^http/, "ws");
+document.getElementById("docsLink").href = API + "/docs";
+document.getElementById("metricsLink").href = API + "/metrics";
+
+const $ = (id) => document.getElementById(id);
+let config = { auth_required: false, region_override: false, regions: [] };
+
+try { $("apiKey").value = localStorage.getItem("aurasafe.key") || ""; } catch (e) {}
+$("apiKey").addEventListener("change", () => { try { localStorage.setItem("aurasafe.key", $("apiKey").value); } catch (e) {} });
+
+const authHeaders = () => ($("apiKey").value ? { "X-API-Key": $("apiKey").value } : {});
+const region = () => (config.region_override ? $("region").value : null);
+const pct = (x) => (x * 100).toFixed(1) + "%";
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// ---------------------------------------------------------------- startup
+async function init() {
+  try {
+    config = await (await fetch(API + "/v1/config")).json();
+    $("keyField").hidden = !config.auth_required;
+    if (config.region_override) {
+      $("regionField").hidden = false;
+      $("region").innerHTML = config.regions.map((r) => `<option ${r === "US" ? "selected" : ""}>${r}</option>`).join("");
+    }
+  } catch (e) { setStatus("bad", "Gateway unreachable at " + API); return; }
+  try {
+    const r = await fetch(API + "/health/ready");
+    const body = await r.json();
+    const down = Object.entries(body.services).filter(([, s]) => s.status !== "ok").map(([n]) => n);
+    setStatus(down.length ? "warn" : "ok", down.length ? "Degraded: " + down.join(", ") : "All services ready");
+  } catch (e) { setStatus("warn", "Readiness unknown"); }
+}
+function setStatus(kind, text) { $("statusDot").className = "dot " + kind; $("statusText").textContent = text; }
+
+// ---------------------------------------------------------------- tabs
+document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", t === tab));
+  document.querySelectorAll(".pane").forEach((p) => p.classList.toggle("active", p.id === "pane-" + tab.dataset.pane));
+}));
+
+// ---------------------------------------------------------------- verdict rendering
+function renderVerdict(el, r) {
+  const safe = r.safe;
+  el.className = "verdict " + (safe ? "safe" : "block");
+  const cats = r.categories ? `<div class="cats">${Object.entries(r.categories).sort((a, b) => b[1] - a[1])
+      .map(([k, v]) => `<span>${esc(k)}</span><span class="bar"><i style="width:${v * 100}%"></i></span><span>${pct(v)}</span>`).join("")}</div>` : "";
+  el.innerHTML = `
+    <h3>${safe ? "Allowed" : "Blocked"}</h3>
+    <div class="meter"><span class="fill" style="width:${r.confidence * 100}%"></span>
+      <span class="mark" style="left:${r.threshold * 100}%" title="Region threshold"></span></div>
+    <div class="kv">
+      <span>Confidence <b>${pct(r.confidence)}</b></span><span>Threshold <b>${pct(r.threshold)}</b></span>
+      <span>Region <b>${esc(r.region)}</b></span>
+      ${r.frames_analyzed != null ? `<span>Frames <b>${r.frames_analyzed}</b></span>` : ""}
+      <span>Latency <b>${r.latency_ms} ms</b></span>
+      ${r.model_version ? `<span>Model <b>${esc(r.model_version)}</b></span>` : ""}
+    </div>${cats}`;
+}
+function renderError(el, msg) { el.className = "verdict err"; el.innerHTML = `<h3>Error</h3><div class="kv">${esc(msg)}</div>`; }
+
+async function postScan(path, init, el) {
+  try {
+    const r = await fetch(API + path, init);
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) { renderError(el, `${r.status}: ${body.detail || r.statusText}`); return null; }
+    renderVerdict(el, body);
+    return body;
+  } catch (e) { renderError(el, "Network error: " + e.message); return null; }
+}
+
+function wireDrop(drop, input, onFile) {
+  input.addEventListener("change", () => input.files[0] && onFile(input.files[0]));
+  drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); e.dataTransfer.files[0] && onFile(e.dataTransfer.files[0]); });
+}
+
+// ---------------------------------------------------------------- image
+let imageFile = null;
+wireDrop($("imgDrop"), $("imgFile"), (f) => {
+  imageFile = f;
+  $("imgLabel").textContent = `${f.name} (${(f.size / 1024).toFixed(0)} KB)`;
+  const img = $("imgPreview");
+  img.src = URL.createObjectURL(f); img.style.display = "block"; img.classList.add("blur"); // hidden until cleared
+  $("imgScan").disabled = false; $("imgVerdict").className = "verdict";
+});
+$("imgScan").addEventListener("click", async () => {
+  const fd = new FormData();
+  fd.append("file", imageFile);
+  if (region()) fd.append("region", region());
+  $("imgScan").disabled = true;
+  const r = await postScan("/v1/scan/image", { method: "POST", body: fd, headers: authHeaders() }, $("imgVerdict"));
+  $("imgPreview").classList.toggle("blur", !(r && r.safe));
+  $("imgScan").disabled = false;
+});
+
+// ---------------------------------------------------------------- text
+$("textInput").addEventListener("input", () => { $("textCount").textContent = $("textInput").value.length + " characters"; });
+$("textScan").addEventListener("click", async () => {
+  $("textScan").disabled = true;
+  await postScan("/v1/scan/text", { method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify({ text: $("textInput").value, region: region() }) }, $("textVerdict"));
+  $("textScan").disabled = false;
+});
+
+// ---------------------------------------------------------------- video stream
+let videoFile = null;
+wireDrop($("vidDrop"), $("vidFile"), (f) => {
+  videoFile = f; $("vidLabel").textContent = `${f.name} (${(f.size / 1048576).toFixed(1)} MB)`; $("vidScan").disabled = false;
+});
+function log(msg, cls = "i") {
+  const el = $("vidLog"); el.style.display = "block";
+  const line = document.createElement("div"); line.className = cls;
+  line.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`; el.prepend(line);
+}
+$("vidScan").addEventListener("click", () => {
+  const CHUNK = 256 * 1024;
+  const delay = $("slowNet").checked ? 150 : 0;
+  const bar = $("vidProgress"); bar.style.display = "block"; bar.firstElementChild.style.width = "0";
+  $("vidVerdict").className = "verdict"; $("vidLog").innerHTML = ""; $("vidScan").disabled = true;
+
+  const key = $("apiKey").value;
+  const ws = new WebSocket(WS_API + "/v1/ws/upload-stream" + (key ? "?api_key=" + encodeURIComponent(key) : ""));
+  let offset = 0, finished = false;
+
+  const sendNext = async () => {
+    if (ws.readyState !== WebSocket.OPEN || finished) return;
+    if (offset >= videoFile.size) { ws.send(JSON.stringify({ event: "eof" })); log("Upload finished; waiting for the final verdict"); return; }
+    ws.send(await videoFile.slice(offset, offset + CHUNK).arrayBuffer());
+    offset += CHUNK;
+    bar.firstElementChild.style.width = Math.min(100, (offset / videoFile.size) * 100) + "%";
+    setTimeout(sendNext, delay);
+  };
+  ws.onmessage = (ev) => {
+    const m = JSON.parse(ev.data);
+    if (m.event === "connected") {
+      log("Connected to gateway (request " + m.request_id + ")");
+      ws.send(JSON.stringify({ filename: videoFile.name, region: region() }));
+      sendNext();
+    } else if (m.event === "analyzing") {
+      log(`Frame ${m.sample}: ${pct(m.confidence)}`, "s");
+    } else if (m.event === "blocked") {
+      finished = true; renderVerdict($("vidVerdict"), m);
+      log(`BLOCKED after ${(m.bytes_received / 1048576).toFixed(1)} MB: ${m.reason}`, "b");
+    } else if (m.event === "complete") {
+      finished = true; renderVerdict($("vidVerdict"), m); log("Upload accepted", "s");
+    } else if (m.event === "error") {
+      finished = true; renderError($("vidVerdict"), m.message); log("Error: " + m.message, "b");
+    }
+  };
+  ws.onclose = (ev) => {
+    $("vidScan").disabled = false;
+    if (!finished) renderError($("vidVerdict"), `Connection closed (${ev.code}${ev.reason ? ": " + ev.reason : ""})`);
+  };
+  ws.onerror = () => log("WebSocket error", "b");
+});
+
+init();
+</script>
+</body>
+</html>

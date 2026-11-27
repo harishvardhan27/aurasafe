@@ -1,0 +1,8 @@
+# Model training and evaluation (ai_pipelines/)
+-r requirements.txt
+datasets==4.0.0
+huggingface-hub==0.36.2
+pandas==2.2.2
+scikit-learn==1.7.2
+accelerate==1.15.0
+matplotlib==3.10.8

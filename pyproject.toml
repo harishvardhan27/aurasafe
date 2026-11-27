@@ -1,0 +1,29 @@
+[project]
+name = "aurasafe"
+version = "3.0.0"
+description = "Real-time explicit-content moderation for images, text and video"
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = ["archive", ".venv", "models", "data", "tests/load"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+# B008: FastAPI's File()/Form()/Depends() defaults are idiomatic. B905: zip() lengths are checked by design.
+ignore = ["B008", "B905"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["common", "gateway_service", "image_service", "text_service", "video_service", "ai_pipelines"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = [
+    "integration: needs running services (docker compose up)",
+    "ffmpeg: needs the ffmpeg binary",
+    "model: needs trained model weights in models/",
+]
+addopts = "-m 'not integration'"
+filterwarnings = ["ignore::DeprecationWarning"]

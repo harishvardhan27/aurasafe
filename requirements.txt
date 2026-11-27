@@ -1,0 +1,5 @@
+# Everything needed to run all four services natively (run.ps1). Docker images install per-service files.
+-r requirements/gateway.txt
+-r requirements/image.txt
+-r requirements/text.txt
+-r requirements/video.txt
