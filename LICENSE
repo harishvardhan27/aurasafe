@@ -1,0 +1,24 @@
+Copyright (c) 2026 Harish Vardhan. All rights reserved.
+
+This repository and all of its contents (source code, trained model
+artifacts, documentation, configuration and data) are the exclusive
+property of the copyright holder.
+
+The code is published publicly for viewing and evaluation only. No license
+is granted. Without prior written permission from the copyright holder, you
+may NOT:
+
+  - use, run or deploy this software or any part of it;
+  - copy, reproduce, modify, merge or create derivative works from it;
+  - publish, distribute, sublicense or sell it or any part of it;
+  - use it, or any part of it, to train or evaluate machine learning models.
+
+Viewing the source on GitHub and forking it within GitHub as permitted by
+the GitHub Terms of Service does not grant any of the rights above.
+
+To request permission, contact the copyright holder through GitHub:
+https://github.com/harishvardhan27
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY ARISING FROM OR IN CONNECTION WITH THE SOFTWARE.

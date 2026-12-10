@@ -160,3 +160,7 @@ docker/            multi-stage Dockerfile (one target per service)
 - The text model is English-only and trained on news comments; slang from other communities will be weaker.
 - The image dataset is web-scraped, so its labels are noisy, especially between `sexy` and `porn`.
 - The rate limiter is in-memory; with several gateway replicas it should move to Redis.
+
+## License
+
+Copyright (c) 2026 Harish Vardhan. **All rights reserved.** This code is public for viewing only; using, copying, modifying or distributing it requires written permission. See [LICENSE](LICENSE).
